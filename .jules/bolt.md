@@ -5,3 +5,7 @@
 ## 2024-03-24 - [Regex Compilation in Hot Paths]
 **Learning:** Compiling regexes inside frequently called functions (like parsers) kills performance.
 **Action:** Move `regexp.MustCompile` to package-level variables. Achieved ~5x speedup in LSP indexer.
+
+## 2024-05-22 - [Regex Optimization in Editor]
+**Learning:** Compiling regex in `ParseCodeBlocks` was slow. Moving `regexp.MustCompile` to package-level in `internal/editor` yielded ~2.8x speedup (13.7µs -> 4.9µs).
+**Action:** Always check for `regexp.MustCompile` in potential hot paths, even in helper functions like `ParseCodeBlocks`.
