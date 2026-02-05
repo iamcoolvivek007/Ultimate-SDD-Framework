@@ -1,6 +1,8 @@
 package lsp
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -57,5 +59,22 @@ export default class Main extends React.Component {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		parseJSSymbols(content, "app.js")
+	}
+}
+
+func BenchmarkIndexer_Index(b *testing.B) {
+	wd, err := os.Getwd()
+	if err != nil {
+		b.Fatal(err)
+	}
+	// Use project root as test data
+	root := filepath.Join(wd, "../..")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		indexer := NewIndexer(root)
+		if err := indexer.Index(); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
