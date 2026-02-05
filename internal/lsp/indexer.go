@@ -263,6 +263,29 @@ func (i *Indexer) GetStats() map[string]int {
 
 // Helper functions
 
+// Pre-compiled regex patterns to avoid recompilation
+var (
+	// Go
+	goFuncPattern   = regexp.MustCompile(`^func\s+(?:\((\w+)\s+\*?(\w+)\)\s+)?(\w+)\s*\(([^)]*)\)`)
+	goTypePattern   = regexp.MustCompile(`^type\s+(\w+)\s+(struct|interface)`)
+	goImportPattern = regexp.MustCompile(`import\s+(?:\(\s*([\s\S]*?)\s*\)|"([^"]+)")`)
+
+	// JS/TS
+	jsFuncPattern   = regexp.MustCompile(`(?:function|const|let|var)\s+(\w+)\s*(?:=\s*(?:async\s*)?\([^)]*\)\s*=>|\([^)]*\))`)
+	jsClassPattern  = regexp.MustCompile(`class\s+(\w+)`)
+	jsExportPattern = regexp.MustCompile(`export\s+(?:default\s+)?(?:function|class|const|let|var)\s+(\w+)`)
+	jsImportPattern = regexp.MustCompile(`(?:import|require)\s*\(?['"]([^'"]+)['"]`)
+
+	// Python
+	pyFuncPattern  = regexp.MustCompile(`^(\s*)def\s+(\w+)\s*\(([^)]*)\)`)
+	pyClassPattern = regexp.MustCompile(`^class\s+(\w+)`)
+
+	// Rust
+	rustFuncPattern   = regexp.MustCompile(`(?:pub\s+)?fn\s+(\w+)`)
+	rustStructPattern = regexp.MustCompile(`(?:pub\s+)?struct\s+(\w+)`)
+	rustImplPattern   = regexp.MustCompile(`impl(?:<[^>]+>)?\s+(\w+)`)
+)
+
 func detectLanguage(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
 	switch ext {
